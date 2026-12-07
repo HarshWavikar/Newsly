@@ -7,6 +7,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.harshcode.newsly.presentation.home.HomeScreen
+import com.harshcode.newsly.presentation.home.HomeViewModel
 import com.harshcode.newsly.presentation.onBoarding.OnBoardingScreen
 import com.harshcode.newsly.presentation.onBoarding.OnBoardingViewModel
 
@@ -32,8 +35,11 @@ fun NavGraph(startDestination: String) {
             startDestination = Route.NewsNavigatorScreen.route
         ){
             composable(Route.NewsNavigatorScreen.route){
-                Text(
-                    text = "News Navigator Screen..."
+                val viewModel : HomeViewModel = hiltViewModel()
+                val article = viewModel.news.collectAsLazyPagingItems()
+                HomeScreen(
+                    articles = article,
+                    navigate = {}
                 )
             }
         }

@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -33,10 +37,13 @@ import com.harshcode.newsly.domain.model.Source
 import com.harshcode.newsly.presentation.Dimens.ArticleCardHeight
 import com.harshcode.newsly.presentation.Dimens.ArticleCardSize
 import com.harshcode.newsly.presentation.Dimens.ArticleCardWidth
-import com.harshcode.newsly.presentation.Dimens.ExtraSmallPadding
 import com.harshcode.newsly.presentation.Dimens.ExtraSmallPadding2
+import com.harshcode.newsly.presentation.Dimens.MediumIconSize
+import com.harshcode.newsly.presentation.Dimens.MediumPadding
 import com.harshcode.newsly.presentation.Dimens.SmallIconSize
+import com.harshcode.newsly.presentation.Dimens.SmallPadding1
 import com.harshcode.newsly.ui.theme.NewslyTheme
+import com.harshcode.newsly.util.formatAgo
 
 @Composable
 fun ArticleCard(
@@ -47,7 +54,10 @@ fun ArticleCard(
     val context = LocalContext.current
 
     Row(
-        modifier = modifier.clickable { onClick() }
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+//        verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
             modifier = Modifier
@@ -55,43 +65,63 @@ fun ArticleCard(
                 .width(ArticleCardWidth)
                 .clip(shape = MaterialTheme.shapes.medium),
             model = ImageRequest.Builder(context).data(article.urlToImage).build(),
-            contentDescription = "News Image"
+            contentDescription = "News Image",
+            contentScale = ContentScale.Crop
         )
+        Spacer(modifier = Modifier.width(SmallPadding1))
         Column(
             modifier = Modifier
-                .padding(ExtraSmallPadding)
+//                .padding(top = SmallPadding1, bottom = SmallPadding1)
                 .height(ArticleCardSize),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = article.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorResource(R.color.text_title),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = article.source.name,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = colorResource(R.color.body)
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = article.title.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorResource(R.color.text_title),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(MediumPadding))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = article.source.name.orEmpty(),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = colorResource(R.color.body)
+                        )
+                        Spacer(modifier = Modifier.width(ExtraSmallPadding2))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_time),
+                            contentDescription = null,
+                            modifier = Modifier.size(SmallIconSize),
+                            tint = colorResource(R.color.body)
+                        )
+                        Spacer(modifier = Modifier.width(ExtraSmallPadding2))
+                        Text(
+                            text = article.publishedAt.formatAgo(),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = colorResource(R.color.body)
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.width(ExtraSmallPadding2))
                 Icon(
-                    painter = painterResource(R.drawable.ic_time),
+                    imageVector = Icons.Default.BookmarkBorder,
                     contentDescription = null,
-                    modifier = Modifier.size(SmallIconSize),
+                    modifier = Modifier
+                        .size(MediumIconSize)
+                        .clickable {},
                     tint = colorResource(R.color.body)
                 )
-                Spacer(modifier = Modifier.width(ExtraSmallPadding2))
-                Text(
-                    text = article.publishedAt,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = colorResource(R.color.body)
-                )
-                Spacer(modifier = Modifier.width(ExtraSmallPadding2))
             }
-            HorizontalDivider()
+            HorizontalDivider(color = colorResource(R.color.body).copy(alpha = 0.2f))
         }
     }
 }

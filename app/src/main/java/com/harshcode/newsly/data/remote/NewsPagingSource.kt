@@ -3,7 +3,6 @@ package com.harshcode.newsly.data.remote
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.harshcode.newsly.domain.model.Article
-import com.harshcode.newsly.util.Constants.API_KEY
 
 class NewsPagingSource(
     private val newsApi: NewsApi,
