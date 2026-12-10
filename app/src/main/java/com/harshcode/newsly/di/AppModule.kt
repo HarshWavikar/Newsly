@@ -11,6 +11,7 @@ import com.harshcode.newsly.domain.usecases.app_entry.ReadAppEntry
 import com.harshcode.newsly.domain.usecases.app_entry.SaveAppEntry
 import com.harshcode.newsly.domain.usecases.news.GetNews
 import com.harshcode.newsly.domain.usecases.news.NewsUseCases
+import com.harshcode.newsly.domain.usecases.news.SearchNews
 import com.harshcode.newsly.util.Constants.BASE_URL
 import dagger.Module
 import dagger.Provides
@@ -57,6 +58,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideNewsUseCases(newsRepository: NewsRepository) = NewsUseCases(
-        getNews = GetNews(newsRepository = newsRepository)
+        getNews = GetNews(newsRepository = newsRepository),
+        searchNews = SearchNews(newsRepository = newsRepository)
     )
 }
