@@ -2,6 +2,7 @@
 <resources>
     <color name="background">#26212121</color>
     <color name="display_small">#FFFFFFFF</color>
+    <color name="readMore">#9c76b3</color>
     <color name="text_medium">#FFB0B3B8</color>
     <color name="text_title">#E4E6EB</color>
     <color name="body">#B0B3B8</color>
