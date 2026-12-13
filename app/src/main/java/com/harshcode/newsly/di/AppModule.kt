@@ -1,6 +1,10 @@
 package com.harshcode.newsly.di
 
 import android.app.Application
+import androidx.room.Room
+import com.harshcode.newsly.data.local.NewsDao
+import com.harshcode.newsly.data.local.NewsDatabase
+import com.harshcode.newsly.data.local.NewsTypeConvertor
 import com.harshcode.newsly.data.manager.LocalUserManagerImpl
 import com.harshcode.newsly.data.remote.NewsApi
 import com.harshcode.newsly.data.repository.NewsRepositoryImpl
@@ -13,6 +17,7 @@ import com.harshcode.newsly.domain.usecases.news.GetNews
 import com.harshcode.newsly.domain.usecases.news.NewsUseCases
 import com.harshcode.newsly.domain.usecases.news.SearchNews
 import com.harshcode.newsly.util.Constants.BASE_URL
+import com.harshcode.newsly.util.Constants.NEWS_DATABASE_NAME
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -61,4 +66,25 @@ object AppModule {
         getNews = GetNews(newsRepository = newsRepository),
         searchNews = SearchNews(newsRepository = newsRepository)
     )
+
+    @Provides
+    @Singleton
+    fun provideNewsDatabase(
+        application: Application
+    ): NewsDatabase {
+        return Room.databaseBuilder(
+            context = application,
+            klass = NewsDatabase::class.java,
+            name = NEWS_DATABASE_NAME
+        ).addTypeConverter(NewsTypeConvertor())
+            .fallbackToDestructiveMigration(false)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideNewsDao(
+        newsDatabase: NewsDatabase
+    ): NewsDao = newsDatabase.newsDao
+
 }
