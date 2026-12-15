@@ -6,10 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.harshcode.newsly.presentation.bookmark.BookmarkScreen
+import com.harshcode.newsly.presentation.bookmark.BookmarkViewModel
 import com.harshcode.newsly.presentation.onBoarding.OnBoardingScreen
 import com.harshcode.newsly.presentation.onBoarding.OnBoardingViewModel
-import com.harshcode.newsly.presentation.search.SearchScreen
-import com.harshcode.newsly.presentation.search.SearchViewModel
 
 @Composable
 fun NavGraph(startDestination: String) {
@@ -33,10 +33,9 @@ fun NavGraph(startDestination: String) {
             startDestination = Route.NewsNavigatorScreen.route
         ) {
             composable(Route.NewsNavigatorScreen.route) {
-                val viewModel: SearchViewModel = hiltViewModel()
-                SearchScreen(
+                val viewModel: BookmarkViewModel = hiltViewModel()
+                BookmarkScreen(
                     state = viewModel.state.value,
-                    event = viewModel::onEvent,
                     navigate = {}
                 )
             }
