@@ -14,6 +14,7 @@ import com.harshcode.newsly.domain.usecases.app_entry.AppEntryUseCases
 import com.harshcode.newsly.domain.usecases.app_entry.ReadAppEntry
 import com.harshcode.newsly.domain.usecases.app_entry.SaveAppEntry
 import com.harshcode.newsly.domain.usecases.news.DeleteArticle
+import com.harshcode.newsly.domain.usecases.news.GetArticle
 import com.harshcode.newsly.domain.usecases.news.GetArticles
 import com.harshcode.newsly.domain.usecases.news.GetNews
 import com.harshcode.newsly.domain.usecases.news.NewsUseCases
@@ -70,7 +71,8 @@ object AppModule {
         searchNews = SearchNews(newsRepository = newsRepository),
         upsertArticle = UpsertArticle(newsDao = newsDao),
         deleteArticle = DeleteArticle(newsDao = newsDao),
-        getArticles = GetArticles(newsDao = newsDao)
+        getArticles = GetArticles(newsDao = newsDao),
+        getArticle = GetArticle(newsDao = newsDao),
     )
 
     @Provides
