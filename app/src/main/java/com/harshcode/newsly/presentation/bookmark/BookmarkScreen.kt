@@ -13,15 +13,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import com.harshcode.newsly.R
+import com.harshcode.newsly.domain.model.Article
 import com.harshcode.newsly.presentation.Dimens.MediumPadding
 import com.harshcode.newsly.presentation.common.ArticlesList
-import com.harshcode.newsly.presentation.navgraph.Route
 
 
 @Composable
 fun BookmarkScreen(
     state: BookmarkState,
-    navigate: (String) -> Unit
+    navigateToDetails: (Article) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -39,7 +39,7 @@ fun BookmarkScreen(
         Spacer(modifier = Modifier.height(MediumPadding))
         ArticlesList(
             articles = state.articles,
-            onClick = { navigate(Route.DetailsScreen.route) }
+            onClick = { navigateToDetails(it) }
         )
     }
 }

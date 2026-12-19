@@ -3,6 +3,7 @@ package com.harshcode.newsly.presentation.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,12 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,15 +44,11 @@ import coil.compose.AsyncImage
 import com.harshcode.newsly.R
 import com.harshcode.newsly.domain.model.Article
 import com.harshcode.newsly.presentation.Dimens.MediumPadding
-import com.harshcode.newsly.presentation.Dimens.MediumPadding1
 import com.harshcode.newsly.presentation.Dimens.SmallPadding1
 import com.harshcode.newsly.presentation.Dimens.SmallPadding2
 import com.harshcode.newsly.presentation.common.ArticleList
 import com.harshcode.newsly.presentation.common.SearchBar
-import com.harshcode.newsly.presentation.navgraph.Route
 import com.harshcode.newsly.util.formatAgo
-
-import androidx.compose.foundation.isSystemInDarkTheme
 
 data class TopStory(
     val title: String,
@@ -63,7 +60,8 @@ data class TopStory(
 @Composable
 fun HomeScreen(
     articles: LazyPagingItems<Article>,
-    navigate: (String) -> Unit
+    navigateToDetails: (Article) -> Unit,
+    navigateToSearch: () -> Unit
 ) {
     val topStories = (0 until minOf(articles.itemCount, 4))
         .mapNotNull { index -> articles[index] }
@@ -101,7 +99,7 @@ fun HomeScreen(
             text = "Search News",
             readOnly = true,
             onClick = {
-                navigate(Route.SearchScreen.route)
+                navigateToSearch()
             },
             onValueChange = {},
             onSearch = {}
@@ -140,7 +138,7 @@ fun HomeScreen(
         ArticleList(
             articles = articles,
             onArticleClick = {
-                navigate(Route.DetailsScreen.route)
+                navigateToDetails(it)
             }
         )
     }

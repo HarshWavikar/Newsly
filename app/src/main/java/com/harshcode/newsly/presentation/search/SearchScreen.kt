@@ -17,16 +17,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.harshcode.newsly.R
+import com.harshcode.newsly.domain.model.Article
 import com.harshcode.newsly.presentation.Dimens.MediumPadding
 import com.harshcode.newsly.presentation.common.ArticleList
 import com.harshcode.newsly.presentation.common.SearchBar
-import com.harshcode.newsly.presentation.navgraph.Route
 
 @Composable
 fun SearchScreen(
     state: SearchState,
     event: (SearchEvent) -> Unit,
-    navigate: (String) -> Unit
+    navigateToDetails: (Article) -> Unit
 ) {
     Box {
         Image(
@@ -55,7 +55,9 @@ fun SearchScreen(
                 val articles = it.collectAsLazyPagingItems()
                 ArticleList(
                     articles = articles,
-                    onArticleClick = { navigate(Route.DetailsScreen.route) }
+                    onArticleClick = {article ->
+                        navigateToDetails(article)
+                    }
                 )
             }
         }
