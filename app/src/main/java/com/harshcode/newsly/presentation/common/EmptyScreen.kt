@@ -28,20 +28,23 @@ import androidx.paging.LoadState
 import com.harshcode.newsly.R
 import java.net.ConnectException
 import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 @Composable
 fun EmptyScreen(error: LoadState.Error? = null) {
-    var message by remember {
-        mutableStateOf(parseErrorMessage(error))
+    val message = if (error == null) {
+        "You have not saved any news so far !."
+    } else {
+        parseErrorMessage(error)
     }
 
-    var icon by remember {
-        mutableStateOf(R.drawable.ic_time)
-    }
-
-    if (error == null) {
-        message = "You have not saved any news so far !."
-        icon = R.drawable.ic_search_document
+    val icon = if (error == null) {
+        R.drawable.ic_search_document
+    } else {
+        when (error.error) {
+            is SocketTimeoutException, is ConnectException, is UnknownHostException -> R.drawable.ic_network_error
+            else -> R.drawable.ic_search_document
+        }
     }
 
     var startAnimation by remember {
@@ -50,7 +53,7 @@ fun EmptyScreen(error: LoadState.Error? = null) {
 
     val alphaAnimation by animateFloatAsState(
         targetValue = if (startAnimation) 0.3f else 0f,
-        animationSpec = tween(durationMillis = 1000)
+        animationSpec = tween(durationMillis = 1500)
     )
 
     LaunchedEffect(true) {
@@ -93,12 +96,12 @@ fun parseErrorMessage(error: LoadState.Error?): String {
             "Server Unavailable..."
         }
 
-        is ConnectException -> {
+        is ConnectException, is UnknownHostException -> {
             "Internet Unavailable..."
         }
 
         else -> {
-            "Unknown Error..."
+            "No news found for the search"
         }
     }
 }

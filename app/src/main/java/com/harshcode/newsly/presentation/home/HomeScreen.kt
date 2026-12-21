@@ -26,6 +26,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,12 +58,18 @@ data class TopStory(
     val publishedAt: String,
     val url: String
 )
+
 @Composable
 fun HomeScreen(
     articles: LazyPagingItems<Article>,
+    savedArticles: List<Article> = emptyList(),
     navigateToDetails: (Article) -> Unit,
-    navigateToSearch: () -> Unit
+    navigateToSearch: () -> Unit,
+    event: (HomeEvents) -> Unit
 ) {
+    val savedArticleUrls = remember(savedArticles) {
+        savedArticles.map { it.url }.toSet()
+    }
     val topStories = (0 until minOf(articles.itemCount, 4))
         .mapNotNull { index -> articles[index] }
         .filter {
@@ -109,7 +116,13 @@ fun HomeScreen(
         when {
             articles.loadState.refresh is LoadState.Loading &&
                     topStories.isEmpty() -> {
-                CircularProgressIndicator()
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                }
             }
 
             articles.loadState.refresh is LoadState.Error -> {
@@ -139,6 +152,12 @@ fun HomeScreen(
             articles = articles,
             onArticleClick = {
                 navigateToDetails(it)
+            },
+            saveRemoveArticle = {
+                event(HomeEvents.UpsertDeleteArticle(it))
+            },
+            isArticleBookmarked = { article ->
+                savedArticleUrls.contains(article.url)
             }
         )
     }
@@ -159,7 +178,8 @@ fun TopStoriesCarousel(
     )
 
     Box(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
             .height(230.dp)
             .clip(RoundedCornerShape(24.dp))
     ) {

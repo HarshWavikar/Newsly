@@ -1,15 +1,18 @@
 package com.harshcode.newsly.presentation.news_navigator
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -21,6 +24,7 @@ import com.harshcode.newsly.R
 import com.harshcode.newsly.domain.model.Article
 import com.harshcode.newsly.presentation.bookmark.BookmarkScreen
 import com.harshcode.newsly.presentation.bookmark.BookmarkViewModel
+import com.harshcode.newsly.presentation.details.DetailsEvent
 import com.harshcode.newsly.presentation.details.DetailsScreen
 import com.harshcode.newsly.presentation.details.DetailsViewModel
 import com.harshcode.newsly.presentation.home.HomeScreen
@@ -99,8 +103,10 @@ fun NewsNavigator() {
             composable(Route.HomeScreen.route) {
                 val viewModel: HomeViewModel = hiltViewModel()
                 val articles = viewModel.news.collectAsLazyPagingItems()
+                val savedArticles by viewModel.savedArticles.collectAsState()
                 HomeScreen(
                     articles = articles,
+                    savedArticles = savedArticles,
                     navigateToDetails = { article ->
                         navigateToDetails(navController = navController, article = article)
                     },
@@ -109,16 +115,19 @@ fun NewsNavigator() {
                             navController = navController,
                             route = Route.SearchScreen.route
                         )
-                    }
+                    },
+                    event = viewModel::event,
                 )
             }
 
             composable(Route.SearchScreen.route) {
                 val viewModel: SearchViewModel = hiltViewModel()
                 val state = viewModel.state.value
+                val savedArticles by viewModel.savedArticles.collectAsState()
 
                 SearchScreen(
                     state = state,
+                    savedArticles = savedArticles,
                     event = viewModel::onEvent,
                     navigateToDetails = { article ->
                         navigateToDetails(navController = navController, article = article)
@@ -128,7 +137,11 @@ fun NewsNavigator() {
 
             composable(Route.DetailsScreen.route) {
                 val viewModel: DetailsViewModel = hiltViewModel()
-                //TODO: Handle side effect.
+                if (viewModel.sideEffect != null) {
+                    Toast.makeText(LocalContext.current, viewModel.sideEffect, Toast.LENGTH_SHORT)
+                        .show()
+                    viewModel.onEvent(DetailsEvent.RemoveSideEffect)
+                }
                 navController.previousBackStackEntry?.savedStateHandle?.get<Article?>("article")
                     ?.let { article ->
                         DetailsScreen(
@@ -146,6 +159,9 @@ fun NewsNavigator() {
                     state = state,
                     navigateToDetails = { article ->
                         navigateToDetails(navController = navController, article = article)
+                    },
+                    onDeleteArticle = { article ->
+                        viewModel.deleteArticle(article)
                     }
                 )
             }

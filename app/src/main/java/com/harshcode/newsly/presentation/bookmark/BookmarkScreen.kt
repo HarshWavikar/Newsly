@@ -21,7 +21,8 @@ import com.harshcode.newsly.presentation.common.ArticlesList
 @Composable
 fun BookmarkScreen(
     state: BookmarkState,
-    navigateToDetails: (Article) -> Unit
+    navigateToDetails: (Article) -> Unit,
+    onDeleteArticle: (Article) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -39,7 +40,11 @@ fun BookmarkScreen(
         Spacer(modifier = Modifier.height(MediumPadding))
         ArticlesList(
             articles = state.articles,
-            onClick = { navigateToDetails(it) }
+            onClick = { navigateToDetails(it) },
+            saveRemoveArticle = { article ->
+                onDeleteArticle(article)
+            },
+            isArticleBookmarked = { true }
         )
     }
 }

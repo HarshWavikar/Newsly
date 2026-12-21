@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,7 +49,9 @@ import com.harshcode.newsly.util.formatAgo
 fun ArticleCard(
     modifier: Modifier = Modifier,
     article: Article,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    saveRemoveArticle: (Article) -> Unit,
+    isBookmarked: Boolean = false
 ) {
     val context = LocalContext.current
 
@@ -113,12 +115,12 @@ fun ArticleCard(
                 }
                 Spacer(modifier = Modifier.width(ExtraSmallPadding2))
                 Icon(
-                    imageVector = Icons.Default.BookmarkBorder,
+                    imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                     contentDescription = null,
                     modifier = Modifier
                         .size(MediumIconSize)
-                        .clickable {},
-                    tint = colorResource(R.color.body)
+                        .clickable { saveRemoveArticle(article) },
+                    tint = if (isBookmarked) colorResource(R.color.readMore) else colorResource(R.color.body)
                 )
             }
             HorizontalDivider(color = colorResource(R.color.body).copy(alpha = 0.2f))
@@ -143,7 +145,8 @@ private fun ArticleCardPreview() {
                     url = "",
                     urlToImage = "https://ichef.bbci.co.uk/live-experience/cps/624/cpsprodpb/11787/production/_124395517_bbcbreakingnewsgraphic.jpg"
                 ),
-                onClick = {}
+                onClick = {},
+                saveRemoveArticle = {}
             )
         }
     }

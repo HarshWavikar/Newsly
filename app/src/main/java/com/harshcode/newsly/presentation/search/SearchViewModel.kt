@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.harshcode.newsly.domain.usecases.news.NewsUseCases
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -17,6 +20,12 @@ class SearchViewModel @Inject constructor(
     private val _state = mutableStateOf(SearchState())
     val state: State<SearchState> = _state
 
+    val savedArticles = newsUseCases.getArticles().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
     fun onEvent(event: SearchEvent) {
         when (event) {
             is SearchEvent.SearchNews -> {
@@ -25,6 +34,17 @@ class SearchViewModel @Inject constructor(
 
             is SearchEvent.UpdateQuery -> {
                 _state.value = state.value.copy(searchQuery = event.searchQuery)
+            }
+
+            is SearchEvent.UpsertDeleteArticle -> {
+                viewModelScope.launch {
+                    val article = newsUseCases.getArticle(url = event.article.url)
+                    if (article == null) {
+                        newsUseCases.upsertArticle(event.article)
+                    } else {
+                        newsUseCases.deleteArticle(event.article)
+                    }
+                }
             }
         }
     }

@@ -60,19 +60,23 @@ object AppModule {
     @Provides
     @Singleton
     fun provideNewsRepository(
-        newsApi: NewsApi
+        newsApi: NewsApi,
+        newsDao: NewsDao
     ): NewsRepository =
-        NewsRepositoryImpl(newsApi = newsApi)
+        NewsRepositoryImpl(
+            newsApi = newsApi,
+            newsDao = newsDao
+        )
 
     @Provides
     @Singleton
     fun provideNewsUseCases(newsRepository: NewsRepository, newsDao: NewsDao) = NewsUseCases(
         getNews = GetNews(newsRepository = newsRepository),
         searchNews = SearchNews(newsRepository = newsRepository),
-        upsertArticle = UpsertArticle(newsDao = newsDao),
-        deleteArticle = DeleteArticle(newsDao = newsDao),
-        getArticles = GetArticles(newsDao = newsDao),
-        getArticle = GetArticle(newsDao = newsDao),
+        upsertArticle = UpsertArticle(newsRepository = newsRepository),
+        deleteArticle = DeleteArticle(newsRepository = newsRepository),
+        getArticles = GetArticles(newsRepository = newsRepository),
+        getArticle = GetArticle(newsRepository = newsRepository),
     )
 
     @Provides

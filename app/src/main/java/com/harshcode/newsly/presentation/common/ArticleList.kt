@@ -19,9 +19,11 @@ import com.harshcode.newsly.presentation.Dimens.SmallPadding1
 fun ArticlesList(
     modifier: Modifier = Modifier,
     articles: List<Article>,
-    onClick: (Article) -> Unit
+    onClick: (Article) -> Unit,
+    saveRemoveArticle: (Article) -> Unit,
+    isArticleBookmarked: (Article) -> Boolean = { true }
 ) {
-    if (articles.isEmpty()){
+    if (articles.isEmpty()) {
         EmptyScreen()
     }
     LazyColumn(
@@ -32,8 +34,15 @@ fun ArticlesList(
         items(
             count = articles.size,
         ) {
-            articles[it]?.let { article ->
-                ArticleCard(article = article, onClick = { onClick(article) })
+            articles[it].let { article ->
+                ArticleCard(
+                    article = article,
+                    onClick = { onClick(article) },
+                    saveRemoveArticle = { article ->
+                        saveRemoveArticle(article)
+                    },
+                    isBookmarked = isArticleBookmarked(article)
+                )
             }
         }
     }
@@ -44,7 +53,9 @@ fun ArticlesList(
 fun ArticleList(
     modifier: Modifier = Modifier,
     articles: LazyPagingItems<Article>,
-    onArticleClick: (Article) -> Unit
+    onArticleClick: (Article) -> Unit,
+    saveRemoveArticle: (Article) -> Unit,
+    isArticleBookmarked: (Article) -> Boolean = { false }
 ) {
     val handlePagingResult = handlePagingResult(articles)
     if (handlePagingResult) {
@@ -54,7 +65,14 @@ fun ArticleList(
         ) {
             items(count = articles.itemCount) {
                 articles[it]?.let { article ->
-                    ArticleCard(article = article, onClick = { onArticleClick(article) })
+                    ArticleCard(
+                        article = article,
+                        onClick = { onArticleClick(article) },
+                        saveRemoveArticle = { article ->
+                            saveRemoveArticle(article)
+                        },
+                        isBookmarked = isArticleBookmarked(article)
+                    )
                 }
             }
         }
@@ -80,7 +98,12 @@ fun handlePagingResult(
         }
 
         error != null -> {
-            EmptyScreen()
+            EmptyScreen(error = error)
+            false
+        }
+
+        articles.itemCount == 0 -> {
+            EmptyScreen(error = LoadState.Error(error = Throwable("")))
             false
         }
 
