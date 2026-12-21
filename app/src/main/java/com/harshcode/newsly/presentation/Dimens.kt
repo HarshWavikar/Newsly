@@ -23,6 +23,7 @@ object Dimens {
     val ExtraSmallPadding2 = 6.dp
 
     val SmallIconSize = 11.dp
+    val SmallIconSize1 = 18.dp
     val MediumIconSize = 25.dp
 
     val IconShimmerSize = 16.dp
