@@ -22,6 +22,7 @@ import com.harshcode.newsly.domain.usecases.news.SearchNews
 import com.harshcode.newsly.domain.usecases.news.UpsertArticle
 import com.harshcode.newsly.util.Constants.BASE_URL
 import com.harshcode.newsly.util.Constants.NEWS_DATABASE_NAME
+import com.harshcode.newsly.util.TTSManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,6 +33,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object AppModule {
 
     @Provides
@@ -70,7 +72,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideNewsUseCases(newsRepository: NewsRepository, newsDao: NewsDao) = NewsUseCases(
+    fun provideNewsUseCases(newsRepository: NewsRepository) = NewsUseCases(
         getNews = GetNews(newsRepository = newsRepository),
         searchNews = SearchNews(newsRepository = newsRepository),
         upsertArticle = UpsertArticle(newsRepository = newsRepository),
@@ -95,8 +97,11 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideNewsDao(
-        newsDatabase: NewsDatabase
-    ): NewsDao = newsDatabase.newsDao
+    fun provideNewsDao(newsDatabase: NewsDatabase): NewsDao = newsDatabase.newsDao
 
+    @Provides
+    @Singleton
+    fun provideTTSManager(context: Application): TTSManager{
+        return TTSManager(context = context)
+    }
 }

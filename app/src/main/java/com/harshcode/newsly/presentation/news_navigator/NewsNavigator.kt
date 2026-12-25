@@ -147,7 +147,31 @@ fun NewsNavigator() {
                         DetailsScreen(
                             article = article,
                             event = viewModel::onEvent,
-                            navigateUp = { navController.navigateUp() }
+                            navigateUp = { navController.navigateUp() },
+                            onSummaryClicked = {
+                                viewModel.sendMessage(
+                                    "Provide a summary of the following news article in 5 lines:\n\n" +
+                                            "Title: ${article.title}\n" +
+                                            "Description: ${article.description}\n" +
+                                            "Content: ${article.content}"
+                                )
+                            },
+                            on5ImportantPointsClicked = {
+                                viewModel.sendMessage(
+                                    "Provide 5 important points from the following news article:\n\n" +
+                                            "Title: ${article.title}\n" +
+                                            "Description: ${article.description}\n" +
+                                            "Content: ${article.content}"
+                                )
+                            },
+                            aiResponse = viewModel.aiResponse,
+                            isAiLoading = viewModel.isAiLoading,
+                            isTtsSpeaking = viewModel.isTtsSpeaking,
+                            isTtsPaused = viewModel.isTtsPaused,
+                            onTtsPlayClick = viewModel::startSpeaking,
+                            onTtsPauseClick = viewModel::pauseSpeaking,
+                            onTtsResumeClick = viewModel::resumeSpeaking,
+                            onTtsStopClick = viewModel::stopSpeaking
                         )
                     }
             }
