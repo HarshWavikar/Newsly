@@ -1,4 +1,4 @@
-# 💱 Newsly — AI powered news app
+# 📰  Newsly — AI powered news app
 
 <p align="center">
   <img src="screenshots/Multiplatform.png" width="100%" alt="CurrencyExchange App Preview" />
